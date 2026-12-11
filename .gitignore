@@ -1,0 +1,16 @@
+*.pem
+id_*
+!id_*.pub
+.terraform/
+*.tfstate
+*.tfstate.*
+tf.plan
+03-packer/output/
+packer_cache/
+*.iso
+*.qcow2
+06-ansible/reports/
+06-ansible/roles/RHEL*-CIS.
+*.log
+*.bak
+
