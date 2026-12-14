@@ -1,10 +1,10 @@
 source "qemu" "alma10" {
   # --- what to boot ---
-  iso_url      = "/home/croox/isos/AlmaLinux-10-latest-x86_64-minimal.iso"
-  iso_checksum = "none"                  # lab shortcut; we'll pin the real sha256 later
+  iso_url      = var.iso_path
+  iso_checksum = var.iso_checksum
   qemu_binary  = "/usr/libexec/qemu-kvm" # on EL, QEMU lives here, not in PATH
   accelerator  = "kvm"
-  cpu_model    = "host"     # pass the real CPU through, like --cpu host-passthrough
+  cpu_model    = "host" # pass the real CPU through, like --cpu host-passthrough
   machine_type = "q35"
   cpus         = 2
   memory       = 2048
@@ -18,8 +18,8 @@ source "qemu" "alma10" {
   # --- the disk it produces ---
   disk_size        = "30G"
   format           = "qcow2"
-  output_directory = "output-alma10" # must NOT exist yet
-  vm_name          = "alma10-golden-v0.2.qcow2"
+  output_directory = "output-alma10-v${var.version}"
+  vm_name          = "alma10-golden-v${var.version}.qcow2"
 
   # --- hand it the kickstart (replaces you typing at the installer) ---
   http_directory = "http" # Packer serves ks.cfg from here
@@ -33,7 +33,7 @@ source "qemu" "alma10" {
   # --- how Packer knows the install is done ---
   communicator         = "ssh"
   ssh_username         = "ansible"
-  ssh_private_key_file = "/home/croox/.ssh/id_ed25519" # the key matching ks.cfg
+  ssh_private_key_file = var.ssh_key
   ssh_timeout          = "40m"
   shutdown_command     = "sudo shutdown -P now"
 }
