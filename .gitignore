@@ -17,3 +17,7 @@ packer_cache/
 output-*/
 build.log
 *.qcow2
+.terraform/
+*.tfstate*
+.terraform/
+*.tfstate*
