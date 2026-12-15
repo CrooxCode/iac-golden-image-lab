@@ -1,0 +1,10 @@
+all:
+  vars:
+    ansible_user: ansible
+  children:
+    lab:
+      hosts:
+%{ for name, ip in vms ~}
+        ${name}:
+          ansible_host: ${ip}
+%{ endfor ~}

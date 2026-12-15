@@ -50,3 +50,11 @@ resource "libvirt_domain" "vm" {
 output "ips" {
   value = { for n, d in libvirt_domain.vm : n => d.network_interface[0].addresses }
 }
+
+# NEW (Part 4.3): write the Ansible inventory from the VMs' names + IPs 
+resource "local_file" "inventory" {
+  filename = "${path.module}/../06-ansible/inventory/hosts.yml"
+  content = templatefile("${path.module}/templates/inventory.yml.tftpl", {
+    vms = { for n, d in libvirt_domain.vm : n => d.network_interface[0].addresses[0] }
+  })
+}

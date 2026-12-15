@@ -21,3 +21,4 @@ build.log
 *.tfstate*
 .terraform/
 *.tfstate*
+06-ansible/inventory/hosts.yml
