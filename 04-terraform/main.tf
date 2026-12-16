@@ -25,12 +25,23 @@ resource "libvirt_volume" "data" {
   size     = 5 * 1024 * 1024 * 1024
 }
 
-resource "libvirt_domain" "vm" {
+resource "libvirt_cloudinit_disk" "init" {
   for_each = toset(var.vm_names)
-  name     = each.key
-  memory   = 2048
-  vcpu     = 2
-  firmware = "/usr/share/edk2/ovmf/OVMF_CODE.fd"
+  name     = "${each.key}-init.iso"
+  pool     = "lab"
+  user_data = templatefile("${path.module}/templates/cloud_init.yml.tftpl", {
+    hostname = each.key
+    ssh_key  = trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))
+  })
+}
+
+resource "libvirt_domain" "vm" {
+  for_each  = toset(var.vm_names)
+  name      = each.key
+  memory    = 2048
+  vcpu      = 2
+  cloudinit = libvirt_cloudinit_disk.init[each.key].id
+  firmware  = "/usr/share/edk2/ovmf/OVMF_CODE.fd"
   nvram {
     file     = "/var/lib/libvirt/qemu/nvram/${each.key}_VARS.fd"
     template = "/usr/share/edk2/ovmf/OVMF_VARS.fd"
@@ -44,6 +55,10 @@ resource "libvirt_domain" "vm" {
   network_interface {
     network_name   = "default"
     wait_for_lease = true
+  }
+
+  xml {
+    xslt = file("${path.module}/templates/cdrom-sata.xsl")
   }
 }
 

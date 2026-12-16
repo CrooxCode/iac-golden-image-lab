@@ -1,0 +1,7 @@
+#cloud-config
+hostname: ${hostname}
+users:
+  - name: ansible
+    ssh_authorized_keys:
+     - ${ssh_key}
+
