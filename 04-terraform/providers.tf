@@ -9,6 +9,9 @@ terraform {
       version = "~> 2.5"
     }
   }
+  backend "local" {
+    path = "/var/lib/terraform-state/lab/terraform.tfstate"
+  }
 }
 
 provider "libvirt" {
