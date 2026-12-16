@@ -1,0 +1,16 @@
+---
+- name: My first play
+  hosts: lab              # the group Terraform wrote into the inventory
+  become: true            # run as root via sudo
+
+  tasks:
+    - name: Install vim and tree
+      ansible.builtin.dnf:
+        name: [vim-enhanced, tree]
+        state: present    # "make sure it's installed", not "install it"
+
+    - name: Put a message of the day on the VM
+      ansible.builtin.copy:
+        dest: /etc/motd
+        content: "Managed by Ansible. Do not edit by hand.\n"
+        mode: "0644"
