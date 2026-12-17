@@ -12,5 +12,5 @@
     - name: Put a message of the day on the VM
       ansible.builtin.copy:
         dest: /etc/motd
-        content: "Managed by Ansible. Do not edit by hand.\n"
+        content: "{{ motd_text }}\n"
         mode: "0644"
