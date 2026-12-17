@@ -1,0 +1,6 @@
+---
+roles:
+  - name: rhel10cis
+    src: https://github.com/ansible-lockdown/RHEL10-CIS
+    scm: git
+    version: "1.2.0"            # PINNED : same code every run; upgrade on purpose by editing this line 
