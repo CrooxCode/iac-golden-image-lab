@@ -1,0 +1,6 @@
+---
+- name: Harden lab VMs with CIS (Ansible Lockdown)
+  hosts: lab 
+  become: true 
+  roles: 
+    - rhel10cis          # the download role, pinned at 1.2.0

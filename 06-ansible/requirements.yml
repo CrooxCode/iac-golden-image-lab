@@ -1,6 +1,9 @@
----
-roles:
-  - name: rhel10cis
-    src: https://github.com/ansible-lockdown/RHEL10-CIS
-    scm: git
-    version: "1.2.0"            # PINNED : same code every run; upgrade on purpose by editing this line 
+collections:
+  # Installed from GitHub (Galaxy API errored with ansible-core 2.16).
+  # community.general 14.x needs ansible-core >=2.19, so we pin the 11.x line.
+  - name: https://github.com/ansible-collections/community.general.git
+    type: git
+    version: "11.4.10"
+  - name: https://github.com/ansible-collections/ansible.posix.git
+    type: git
+    version: "2.2.2"
