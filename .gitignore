@@ -22,3 +22,4 @@ build.log
 .terraform/
 *.tfstate*
 06-ansible/inventory/hosts.yml
+06-ansible/roles/rhel10cis/

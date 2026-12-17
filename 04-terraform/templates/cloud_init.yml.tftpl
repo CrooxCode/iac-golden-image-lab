@@ -2,6 +2,12 @@
 hostname: ${hostname}
 users:
   - name: ansible
-    ssh_authorized_keys:
+    ssh_authorized_keys: 
      - ${ssh_key}
+chpasswd:
+  expire: false 
+  users:
+    - name: ansible
+      password: "${password_hash}"
+      type: hash
 
