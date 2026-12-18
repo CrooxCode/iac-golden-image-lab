@@ -1,7 +1,7 @@
 variable "iso_path" {
   type    = string
   default = "/home/libvirt/isos/AlmaLinux-10-latest-x86_64-minimal.iso"
-  # env("HOME") = your home folder on WHATEVER machine runs it (/home/croox here, something else at home)
+  # fixed shared path: readable by both creez and the jenkins user
 }
 variable "iso_checksum" {
   type    = string
