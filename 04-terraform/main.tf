@@ -32,7 +32,7 @@ resource "libvirt_cloudinit_disk" "init" {
   user_data = templatefile("${path.module}/templates/cloud_init.yml.tftpl", {
     hostname      = each.key
     password_hash = var.ansible_password_hash
-    ssh_key       = trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))
+    ssh_key       = trimspace(file("${path.module}/ansible_ssh.pub"))
   })
 }
 
