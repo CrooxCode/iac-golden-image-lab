@@ -8,6 +8,7 @@
       ansible.builtin.rpm_key:
         key: /etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-10
         state: present            # idempotent: "ok" if already imported
+      check_mode: false
 
 
   roles: 
