@@ -4,6 +4,7 @@
   become: true
   vars:
     goss_version: "0.4.10"                 # pinned Goss release
+    audit_tmp: "/tmp/rhel10-audit-{{ lookup('env', 'USER') }}"
     audit_pack_version: benchmark_1.0.1    # last Goss-compatible branch (newer ones need syver)
     goss_heavy: false                      # skip full-filesystem scans (memory, see decision record)
     goss_concurrency: 2
