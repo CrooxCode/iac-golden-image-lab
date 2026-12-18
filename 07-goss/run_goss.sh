@@ -16,4 +16,3 @@ VARS=$(printf '{"benchmark_type":"CIS","benchmark_os":"RHEL10","benchmark_versio
 /usr/local/bin/goss -g goss.yml --vars vars/CIS.yml --vars-inline "$VARS" \
   validate --max-concurrent "$CONCURRENCY" -f json > "/opt/goss_$(hostname -s).json"
 echo "goss rc=$?  heavy=$HEAVY concurrency=$CONCURRENCY  (1 = some tests failed, normal; 78 = config error)"
-

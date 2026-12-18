@@ -11,13 +11,13 @@ Fix:         add noexec to /tmp's mount options (fstab or a tmp.mount override),
 My VM now:   FAIL - vm-a 2026-12-16: /tmp tmpfs rw,nosuid,nodev,seclabel,... (no noexec)
 Fixed by:    Ansible Lockdown (Part 6)   Verified by: Goss (Part 7)
 
-## Card 2: SSH root login 
-Rule:        5.1.20 Ensure sshd PermitRootLogin is disabled 
-Profile:     Level 1 - Server, Level 1 - Workstation   Status: Automated 
+## Card 2: SSH root login
+Rule:        5.1.20 Ensure sshd PermitRootLogin is disabled
+Profile:     Level 1 - Server, Level 1 - Workstation   Status: Automated
 Why:         Forces admins to log in as a named user, then sudo. Attackers must guess a usernam too, and the logs show WHO became root (accountability)
-Risk/Impact: none listed. Real world: you ned a non-root sudo user BEFORE applying, or you loseadmin access. 
+Risk/Impact: none listed. Real world: you ned a non-root sudo user BEFORE applying, or you loseadmin access.
 Default:     PermitRootLogin prohibit-password (shown as "without-password"): root can log in with an SSH key, but not with a password
 Check:       sudo sshd -T | grep -i permitrootlogin   (expect "no" = PASS)
 Fix:         Edit the /etc/ssh/sshd_config file to set the PermitRootLogin parameter to no above any Include and Match entries
-My VM now:   FAIL - vm-a 2026-12-16: permitrootlogin without-password 
+My VM now:   FAIL - vm-a 2026-12-16: permitrootlogin without-password
 Fixed by:    Ansible Lockdown (Part 6)   Verified by: Goss (Part 7)

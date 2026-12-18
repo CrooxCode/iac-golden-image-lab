@@ -30,9 +30,9 @@ resource "libvirt_cloudinit_disk" "init" {
   name     = "${each.key}-init.iso"
   pool     = "lab"
   user_data = templatefile("${path.module}/templates/cloud_init.yml.tftpl", {
-    hostname = each.key
-    password_hash = var.ansible_password_hash 
-    ssh_key  = trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))
+    hostname      = each.key
+    password_hash = var.ansible_password_hash
+    ssh_key       = trimspace(file(pathexpand("~/.ssh/id_ed25519.pub")))
   })
 }
 
@@ -67,7 +67,7 @@ output "ips" {
   value = { for n, d in libvirt_domain.vm : n => d.network_interface[0].addresses }
 }
 
-# NEW (Part 4.3): write the Ansible inventory from the VMs' names + IPs 
+# NEW (Part 4.3): write the Ansible inventory from the VMs' names + IPs
 resource "local_file" "inventory" {
   filename = "${path.module}/../06-ansible/inventory/hosts.yml"
   content = templatefile("${path.module}/templates/inventory.yml.tftpl", {

@@ -24,3 +24,4 @@ build.log
 06-ansible/inventory/hosts.yml
 06-ansible/roles/rhel10cis/
 reports/
+06-ansible/.ansible/

@@ -1,0 +1,37 @@
+# Runs on every commit (and in Jenkins: pre-commit run --all-files)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0                      # pinned
+    hooks:
+      - id: trailing-whitespace      # removes spaces at line ends
+      - id: end-of-file-fixer        # files end with exactly one newline
+      - id: check-yaml               # YAML parses at all
+        args: [--allow-multiple-documents]
+      - id: check-added-large-files  # blocks accidental qcow2/ISO commits
+
+  # "local" = use the tools already installed on this machine (same versions as Jenkins)
+  - repo: local
+    hooks:
+      - id: yamllint
+        name: yamllint
+        entry: yamllint
+        language: system
+        types: [yaml]
+      - id: ansible-lint
+        name: ansible-lint
+        entry: bash -c 'cd 06-ansible && ansible-lint'
+        language: system
+        pass_filenames: false
+        files: ^06-ansible/
+      - id: terraform-fmt
+        name: terraform fmt
+        entry: terraform fmt -check -recursive 04-terraform
+        language: system
+        pass_filenames: false
+        files: ^04-terraform/
+      - id: packer-fmt
+        name: packer fmt
+        entry: packer fmt -check 03-packer
+        language: system
+        pass_filenames: false
+        files: ^03-packer/

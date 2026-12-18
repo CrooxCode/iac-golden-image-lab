@@ -1,8 +1,7 @@
 ---
 # tasks file for roles/motd
-- name: Put a message of the day on the VM 
+- name: Put a message of the day on the VM
   ansible.builtin.copy:
     dest: /etc/motd
     content: "{{ motd_text }}\n"
     mode: "0644"
-

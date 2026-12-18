@@ -24,6 +24,7 @@
         path: /tmp/rhel10-audit/*
         dest: /tmp/rhel10-audit.tar.gz
         exclude_path: [/tmp/rhel10-audit/.git]
+        mode: "0644"
       delegate_to: localhost
       run_once: true
       become: false
@@ -45,6 +46,7 @@
       ansible.builtin.file:
         path: /opt/RHEL10-CIS-Audit
         state: "{{ item }}"
+        mode: "0755"
       loop: [absent, directory]
 
     - name: Copy the audit pack to the VM

@@ -1,10 +1,6 @@
 ---
-- name: Apply roles to the lab 
+- name: Apply roles to the lab
   hosts: lab
-  become: true 
+  become: true
   roles:
-    - motd 
-
-
-
-
+    - motd

@@ -1,4 +1,3 @@
 motd_text: "Lab VM - managed by Ansible"
 # --- CIS / Ansible Lockdown Settings ---
 rhel10cis_authselect_custom_profile_name: cis_lab_profile       # our own name (Lockdown rejects the example default)
-

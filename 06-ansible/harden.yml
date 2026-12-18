@@ -1,9 +1,9 @@
 ---
 - name: Harden lab VMs with CIS (Ansible Lockdown)
-  hosts: lab 
+  hosts: lab
   become: true
 
-  pre_tasks:             #run BEFORE the roles
+  pre_tasks:             # run BEFORE the roles
     - name: Import Almalinux package-signing key (fres VMs have none in the RPM db yet)
       ansible.builtin.rpm_key:
         key: /etc/pki/rpm-gpg/RPM-GPG-KEY-AlmaLinux-10
@@ -11,5 +11,5 @@
       check_mode: false
 
 
-  roles: 
+  roles:
     - rhel10cis          # the download role, pinned at 1.2.0
