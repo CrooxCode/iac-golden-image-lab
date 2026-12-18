@@ -12,7 +12,7 @@ resource "libvirt_volume" "disk" {
   for_each         = toset(var.vm_names)
   name             = "${each.key}.qcow2"
   pool             = "lab"
-  base_volume_name = "alma10-golden-v0.2.qcow2"
+  base_volume_name = "alma10-golden-v${var.image_version}.qcow2"
   base_volume_pool = "lab"
 }
 
