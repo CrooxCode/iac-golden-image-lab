@@ -287,3 +287,7 @@ Heavy audit tests (`run_heavy_tests`) are **off** in the pipeline: on an 8 GB ho
 - [002 Code security: gitleaks and Checkov](docs/decisions/002-code-security.md)
 - [003 SBOM: Syft, CycloneDX](docs/decisions/003-sbom.md)
 - [004 Vulnerability gate: Grype and accepted vulnerabilities](docs/decisions/004-vulnerability-gate.md)
+
+---
+
+*This is Cadet04 signing off. I wish all cadets the best of luck in their careers. May this guide prove useful to them, and maybe even to future aspiring cadets. Thank you for the friendships and the memories!*
