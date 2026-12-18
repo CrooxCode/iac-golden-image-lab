@@ -13,5 +13,5 @@ variable "ssh_key" {
 }
 variable "version" {
   type    = string
-  default = "0.3" # bump this for each new golden image
+  default = "0.4" # bump this for each new golden image
 }
