@@ -1,6 +1,6 @@
 variable "iso_path" {
   type    = string
-  default = "${env("HOME")}/isos/AlmaLinux-10-latest-x86_64-minimal.iso"
+  default = "/home/libvirt/isos/AlmaLinux-10-latest-x86_64-minimal.iso"
   # env("HOME") = your home folder on WHATEVER machine runs it (/home/croox here, something else at home)
 }
 variable "iso_checksum" {
