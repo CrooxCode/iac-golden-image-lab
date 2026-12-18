@@ -25,6 +25,7 @@ This repo was built step by step by a cadet learning CI/CD, so it is written for
 4. **`Jenkinsfile`.** Once you know the steps, the Jenkinsfile is just those same steps glued together. Every stage is plain shell you can copy into a terminal.
 5. **`docs/decisions/`.** Why each security and quality tool was picked, and what it does *not* catch.
 6. **`docs/explain-your-own-work.md`.** If you built your own version, use it to practise explaining it. It also lists what is different on AlmaLinux 9.
+7. **`docs/almalinux-9.md`.** Your VMs run AlmaLinux 9? This is a step-by-step checklist of the exact files and lines to change. The host can stay on AlmaLinux 10.
 
 A few words you will see everywhere:
 
@@ -113,7 +114,8 @@ The stage names match the `Jenkinsfile`. "Why" is the part to be able to explain
 ├── 07-goss/                    # README.md + run_goss.sh (runs the CIS audit pack, JSON output)
 ├── docs/
 │   ├── decisions/              # one decision record per open requirement
-│   └── explain-your-own-work.md # questions to practise explaining your own version
+│   ├── explain-your-own-work.md # questions to practise explaining your own version
+│   └── almalinux-9.md          # how to adapt this repo for AlmaLinux 9 VMs
 └── notes/                      # learning notes, CIS rule cards
 ```
 
@@ -287,6 +289,11 @@ Heavy audit tests (`run_heavy_tests`) are **off** in the pipeline: on an 8 GB ho
 - [002 Code security: gitleaks and Checkov](docs/decisions/002-code-security.md)
 - [003 SBOM: Syft, CycloneDX](docs/decisions/003-sbom.md)
 - [004 Vulnerability gate: Grype and accepted vulnerabilities](docs/decisions/004-vulnerability-gate.md)
+
+## Guides for cadets
+
+- [Explaining your own version](docs/explain-your-own-work.md)
+- [Adapting this repo for AlmaLinux 9](docs/almalinux-9.md)
 
 ---
 

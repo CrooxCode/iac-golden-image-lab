@@ -69,15 +69,16 @@ Example: *"Terraform state can be lost if Jenkins wipes the workspace, and then 
 
 ## AlmaLinux 9 vs 10: what changes
 
-Most of the pipeline is the same. These are the differences we found:
+Most of the pipeline is the same. These are the differences we found. For the step-by-step list of files to edit, see [almalinux-9.md](almalinux-9.md).
 
 | Topic | AlmaLinux 9 | AlmaLinux 10 (this repo) |
 |---|---|---|
 | Lockdown role | `RHEL9-CIS` (latest checked: 2.5.0) | `RHEL10-CIS` 1.2.0 |
 | Variable prefix | `rhel9cis_*` (e.g. `rhel9cis_rule_5_1_20`) | `rhel10cis_*` |
+| Level 2 default in the role | **on** (`rhel9cis_level_2: true`), set it to false for L1 | check your role defaults |
 | CIS benchmark | CIS AlmaLinux OS 9 | CIS AlmaLinux OS 10 v1.0.0 |
-| Audit pack | `RHEL9-CIS-Audit` | `RHEL10-CIS-Audit` (branch `benchmark_1.0.1`) |
-| ansible-core from the OS | 2.14.x, **too old** for RHEL9-CIS 2.5.0 (needs ≥ 2.16.1) | 2.16.x, works |
+| Audit pack | `RHEL9-CIS-Audit` (branch `benchmark_v2.0.0`, still plain Goss) | `RHEL10-CIS-Audit` (branch `benchmark_1.0.1`) |
+| ansible-core from the OS (matters only for the **host**) | 2.14.x, **too old** for RHEL9-CIS 2.5.0 (needs ≥ 2.16.1) | 2.16.x, works |
 | Fix for that | Python 3.12 venv with ansible-core 2.16 (or pin an older RHEL9-CIS such as 2.2.0) | not needed |
 | Extra collection | RHEL9-CIS also needs `community.crypto` (pin a 2.x release such as 2.26.9; 3.x needs ansible-core 2.17+) | not needed |
 | AlmaLinux GPG key in RPM db | `gpg-pubkey-b86b3716`, file `RPM-GPG-KEY-AlmaLinux-9` | `gpg-pubkey-c2a1e572`, file `RPM-GPG-KEY-AlmaLinux-10` |
