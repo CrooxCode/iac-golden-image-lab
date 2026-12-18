@@ -1,3 +1,4 @@
+offline: true
 exclude_paths:
   - roles/rhel10cis/     # third-party Lockdown role, pinned in requirements.yml
 profile: production
