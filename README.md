@@ -14,31 +14,75 @@ A Jenkins pipeline that starts from an **AlmaLinux 10 ISO** and ends with **two 
 
 **Final result (v0.4, green Jenkins run):** CIS L1 **96.5% on both VMs** (target 90%).
 
+
+## Start here (new to this repo?)
+
+This repo was built step by step by a cadet learning CI/CD, so it is written for people in the same position. You do not need to understand everything at once. Read it in this order:
+
+1. **This page, top to bottom.** The table above and the diagram below show the whole journey: ISO in, hardened VMs out.
+2. **"What each stage does"** (just below the diagram). One short paragraph per stage: what it does, why it exists, and which folder holds its code.
+3. **The folder READMEs, in number order:** `02-kickstart/` → `03-packer/` → `04-terraform/` → `06-ansible/` → `07-goss/`. The numbers follow the order the pipeline runs. Each folder README says what the files do, how to run that step by hand, and the errors we actually hit.
+4. **`Jenkinsfile`.** Once you know the steps, the Jenkinsfile is just those same steps glued together. Every stage is plain shell you can copy into a terminal.
+5. **`docs/decisions/`.** Why each security and quality tool was picked, and what it does *not* catch.
+6. **`docs/explain-your-own-work.md`.** If you built your own version, use it to practise explaining it. It also lists what is different on AlmaLinux 9.
+
+A few words you will see everywhere:
+
+| Word | Plain meaning |
+|---|---|
+| **Golden image** | A ready-made VM disk (qcow2 file) that every VM is copied from, like a template |
+| **Hardening** | Changing settings to make a system harder to attack (here: following the CIS benchmark) |
+| **CIS Level 1** | A published list of security settings that are safe for most servers |
+| **Idempotent** | Running it twice changes nothing the second time; Ansible and Terraform aim for this |
+| **Gate** | A check that stops the pipeline if the result is not good enough |
+| **SBOM** | "Software bill of materials": the list of every package in the image |
+| **State (Terraform)** | Terraform's memory of what it created, so it can update or destroy it later |
+
 ---
 
 ## Pipeline diagram
 
 ```mermaid
 flowchart TD
-    A[Checkout from GitHub<br/>deploy key: github-deploy] --> B[Lint<br/>pre-commit run --all-files<br/>yamllint · ansible-lint · terraform fmt · packer fmt]
-    B --> C[Security scan<br/>gitleaks full history · Checkov Ansible + Terraform]
-    C --> D{BUILD_IMAGE?}
-    D -- true --> E[Packer + Kickstart<br/>alma10-golden-v IMAGE_VERSION .qcow2]
-    E --> F[SBOM<br/>virt-copy-out rpmdb -> Syft -> CycloneDX]
-    F --> G{Grype gate<br/>fixable High/Critical<br/>not in .grype.yaml?}
-    G -- yes --> X[FAIL build]
-    G -- no --> H
-    D -- false --> H[Terraform apply<br/>2 VMs x 3 disks · cloud-init<br/>state: /var/lib/terraform-state/lab]
-    H --> I[Inventory<br/>generated from Terraform outputs]
-    I --> J[Harden<br/>Ansible Lockdown RHEL10-CIS 1.2.0]
-    J --> K{Goss audit<br/>score >= 90% ?}
-    K -- no --> X
-    K -- yes --> L[Archive reports<br/>Goss · SBOM · Grype · gitleaks · Checkov]
-    L --> M[post always: cleanup]
+    A[Checkout<br/>deploy key: github-deploy] --> B[Dependencies<br/>Lockdown 1.2.0 + collections from requirements.yml]
+    B --> C[Lint<br/>pre-commit: yamllint · ansible-lint · terraform/packer fmt · gitleaks]
+    C --> D[Code security<br/>gitleaks full history · Checkov]
+    D --> E[Destroy old VMs<br/>terraform destroy: always start from zero]
+    E --> F{BUILD_IMAGE?}
+    F -- true --> G[Packer + Kickstart<br/>alma10-golden-vIMAGE_VERSION.qcow2 → pool]
+    F -- false --> H
+    G --> H[SBOM<br/>virt-copy-out rpmdb → Syft → CycloneDX]
+    H --> I{Grype gate<br/>fixable High/Critical<br/>not in .grype.yaml?}
+    I -- found --> X[FAIL build]
+    I -- none --> J[Deploy VMs<br/>Terraform: 2 VMs x 3 disks · cloud-init · inventory<br/>state: /var/lib/terraform-state/lab]
+    J --> K[Harden<br/>Ansible Lockdown RHEL10-CIS · reboot]
+    K --> L{Goss audit<br/>score ≥ 90%?}
+    L -- no --> X
+    L -- yes --> M[post always: archive reports + clean workspace]
     X --> M
 ```
 
 Any failing stage stops the pipeline ("fails loudly"); `post { always }` still runs cleanup and archives whatever reports exist.
+
+
+---
+
+## What each stage does
+
+The stage names match the `Jenkinsfile`. "Why" is the part to be able to explain.
+
+| # | Stage | What it does | Why it is there | Code lives in |
+|---|---|---|---|---|
+| 1 | **Checkout** | Clones this repo using the read-only `github-deploy` key | Jenkins always builds exactly what is in Git, nothing from someone's laptop | Jenkins job config |
+| 2 | **Dependencies** | `ansible-galaxy` installs the Lockdown role and collections at the versions pinned in `requirements.yml` | Pinned versions mean the same hardening every run; the role is downloaded, never edited | `06-ansible/requirements.yml` |
+| 3 | **Lint** | `pre-commit run --all-files`: yamllint, ansible-lint, `terraform fmt`, `packer fmt`, gitleaks | Catch typos in seconds, before a 9-minute image build | `.pre-commit-config.yaml`, `.yamllint`, `06-ansible/.ansible-lint` |
+| 4 | **Code security** | gitleaks scans the whole Git history for secrets; Checkov scans Ansible and Terraform for insecure settings | A leaked key in history is a real breach, even if the file was deleted | Jenkinsfile + decision 002 |
+| 5 | **Destroy old VMs** | `terraform destroy` | Every run proves "rebuild from zero" and leaves nothing old behind | `04-terraform/` |
+| 6 | **Build golden image** (only if `BUILD_IMAGE=true`) | Packer boots the ISO, Kickstart installs AlmaLinux unattended, result is `alma10-golden-v<IMAGE_VERSION>.qcow2` copied into the libvirt pool | One tested, versioned starting point for every VM. Left **unhardened** on purpose so Ansible controls all hardening | `03-packer/` (+ `03-packer/http/ks.cfg`) |
+| 7 | **SBOM + vulnerability gate** | Copies the RPM database out of the image, Syft writes a CycloneDX SBOM, Grype fails the build on fixable High/Critical CVEs not listed in `.grype.yaml` | Know what is in the image and stop a vulnerable image before it is deployed | Jenkinsfile, `.grype.yaml`, decisions 003 + 004 |
+| 8 | **Deploy VMs** | `terraform apply`: 2 UEFI VMs x 3 disks, cloud-init disk (user, SSH key, hostname), writes `06-ansible/inventory/hosts.yml` from outputs | Infrastructure as code: same VMs every time; inventory can never be out of date | `04-terraform/` |
+| 9 | **Harden + audit** | Ansible runs Lockdown RHEL10-CIS (`harden.yml`), reboots, then `audit.yml` runs Goss and fails under 90% | Hardening without proof is a guess; the audit is the proof and a machine-readable report | `06-ansible/`, `07-goss/` |
+| - | **post { always }** | Archives reports (Goss, SBOM, Grype, gitleaks, Checkov) and cleans the workspace, even when a stage failed | You always get the evidence, and the next run starts clean | `Jenkinsfile` |
 
 ---
 
@@ -51,20 +95,25 @@ Any failing stage stops the pipeline ("fails loudly"); `post { always }` still r
 ├── .yamllint                   # yamllint rules and ignored paths
 ├── .grype.yaml                 # accepted vulnerabilities, each with reason + review date
 ├── .gitignore                  # tfstate, .terraform/, images, logs, reports/, downloaded role
-├── 02-kickstart/               # original Kickstart (reference copy)
-├── 03-packer/                  # Packer template + variables (image version lives here)
+├── 02-kickstart/               # original Kickstart (reference copy)   - has its own README.md
+├── 03-packer/                  # Packer template + variables (image version lives here) - README.md
 │   └── http/ks.cfg             # the Kickstart Packer actually serves to the installer
-├── 04-terraform/               # libvirt provider, 2 VMs, 3 disks, cloud-init, inventory output
+├── 04-terraform/               # libvirt provider, 2 VMs, 3 disks, cloud-init, inventory output - README.md
+│   ├── ansible_ssh.pub         # PUBLIC key for cloud-init (safe to commit)
 │   └── templates/              # cloud-init, inventory and q35 SATA cdrom XSLT templates
-├── 06-ansible/
+├── 06-ansible/                 # README.md explains variable precedence and CIS tailoring
 │   ├── ansible.cfg
 │   ├── .ansible-lint           # production profile, offline, excludes roles/rhel10cis
 │   ├── requirements.yml        # Lockdown role + collections, all pinned
 │   ├── inventory/              # hosts.yml (generated, gitignored), group_vars/, host_vars/
 │   ├── harden.yml              # runs the Lockdown role
-│   └── audit.yml               # installs goss, runs the pinned audit pack, fetches + asserts
-├── 07-goss/run_goss.sh         # runs the CIS audit pack on a VM, JSON output
-├── docs/decisions/             # one decision record per open requirement
+│   ├── audit.yml               # installs goss, runs the pinned audit pack, fetches + asserts
+│   ├── site.yml + roles/motd/  # practice role (variable precedence exercise)
+│   └── first.yml               # first practice playbook
+├── 07-goss/                    # README.md + run_goss.sh (runs the CIS audit pack, JSON output)
+├── docs/
+│   ├── decisions/              # one decision record per open requirement
+│   └── explain-your-own-work.md # questions to practise explaining your own version
 └── notes/                      # learning notes, CIS rule cards
 ```
 

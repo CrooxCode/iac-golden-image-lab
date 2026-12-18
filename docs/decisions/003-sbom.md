@@ -42,9 +42,9 @@ Result for the golden image: **442 packages**.
 
 ## Placement
 
-In the **Build image** stage, right after Packer finishes and before Terraform uses the image. The SBOM must describe the exact artifact we deploy, so it can only run once the image exists, and it must run before deploy so the vulnerability gate (004) can stop a bad image from being used.
+In the **SBOM + vulnerability gate** stage, right after the image build and before Terraform uses the image. The SBOM must describe the exact artifact we deploy, so it can only run once the image exists, and it must run before deploy so the vulnerability gate (004) can stop a bad image from being used.
 
-When `BUILD_IMAGE=false`, the pipeline reuses an existing image version and its existing SBOM.
+When `BUILD_IMAGE=false`, Packer is skipped but the SBOM and the vulnerability gate still run on the existing image of that version. The vulnerability database changes daily, so an old image is re-checked before every deploy.
 
 ## Gate
 
