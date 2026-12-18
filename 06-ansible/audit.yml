@@ -1,0 +1,83 @@
+---
+- name: CIS audit with Goss (RHEL10-CIS-Audit pack)
+  hosts: lab
+  become: true
+  vars:
+    goss_version: "0.4.10"                 # pinned Goss release
+    audit_pack_version: benchmark_1.0.1    # last Goss-compatible branch (newer ones need syver)
+    goss_heavy: false                      # skip full-filesystem scans (memory, see decision record)
+    goss_concurrency: 2
+    compliance_target: 90                  # brief: >= 90% CIS Level 1
+
+  tasks:
+    - name: Download the pinned audit pack on the controller
+      ansible.builtin.git:
+        repo: https://github.com/ansible-lockdown/RHEL10-CIS-Audit.git
+        dest: /tmp/rhel10-audit
+        version: "{{ audit_pack_version }}"
+      delegate_to: localhost               # runs on your laptop, not the VMs
+      run_once: true
+      become: false
+
+    - name: Pack it into one archive (fast copy)
+      community.general.archive:
+        path: /tmp/rhel10-audit/*
+        dest: /tmp/rhel10-audit.tar.gz
+        exclude_path: [/tmp/rhel10-audit/.git]
+      delegate_to: localhost
+      run_once: true
+      become: false
+
+    - name: Install tar (needed to unpack archives; not in the minimal image)
+      ansible.builtin.dnf:
+        name: tar
+        state: present
+
+    - name: Install pinned Goss binary
+      ansible.builtin.unarchive:
+        src: "https://github.com/goss-org/goss/releases/download/v{{ goss_version }}/goss_{{ goss_version }}_linux_x86_64.tar.gz"
+        dest: /usr/local/bin
+        remote_src: true
+        include: [goss]
+        mode: "0755"
+
+    - name: Fresh audit folder
+      ansible.builtin.file:
+        path: /opt/RHEL10-CIS-Audit
+        state: "{{ item }}"
+      loop: [absent, directory]
+
+    - name: Copy the audit pack to the VM
+      ansible.builtin.unarchive:
+        src: /tmp/rhel10-audit.tar.gz
+        dest: /opt/RHEL10-CIS-Audit/
+
+    - name: Copy our runner script
+      ansible.builtin.copy:
+        src: ../07-goss/run_goss.sh
+        dest: /usr/local/bin/run_goss.sh
+        mode: "0755"
+
+    - name: Run the audit
+      ansible.builtin.command: /usr/local/bin/run_goss.sh
+      environment:
+        HEAVY: "{{ goss_heavy | string | lower }}"
+        CONCURRENCY: "{{ goss_concurrency }}"
+      changed_when: false
+
+    - name: Bring the JSON report back to the controller
+      ansible.builtin.fetch:
+        src: "/opt/goss_{{ ansible_facts['hostname'] }}.json"
+        dest: "../reports/goss_{{ inventory_hostname }}.json"
+        flat: true
+
+    - name: Compliance gate (fail the run below the target)
+      vars:
+        summary: "{{ lookup('file', '../reports/goss_' ~ inventory_hostname ~ '.json') | from_json | json_query('summary') }}"
+        pass_pct: "{{ ((summary['test-count'] - summary['failed-count']) * 100 / summary['test-count']) | round(1) }}"
+      ansible.builtin.assert:
+        that: pass_pct | float >= compliance_target
+        success_msg: "{{ inventory_hostname }}: {{ pass_pct }}% CIS L1 (target {{ compliance_target }}%)"
+        fail_msg: "{{ inventory_hostname }}: only {{ pass_pct }}% (target {{ compliance_target }}%)"
+      delegate_to: localhost
+      become: false
